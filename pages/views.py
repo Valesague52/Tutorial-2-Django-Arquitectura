@@ -7,8 +7,9 @@ from .models import Product
 from django import forms
 from django.core.exceptions import ValidationError
 
+
 class ProductIndexView(View):
-    template_name = 'products/index.html'
+    template_name = "products/index.html"
 
     def get(self, request):
         viewData = {}
@@ -17,8 +18,9 @@ class ProductIndexView(View):
         viewData["products"] = Product.objects.all()
         return render(request, self.template_name, viewData)
 
+
 class ProductShowView(View):
-    template_name = 'products/show.html'
+    template_name = "products/show.html"
 
     def get(self, request, id):
         try:
@@ -27,41 +29,44 @@ class ProductShowView(View):
                 raise ValueError("Product id must be 1 or greater")
             product = get_object_or_404(Product, pk=product_id)
         except (ValueError, IndexError):
-            return HttpResponseRedirect(reverse('home'))
-        
+            return HttpResponseRedirect(reverse("home"))
+
         viewData = {}
         viewData["title"] = f"{product.name} - Online Store"
         viewData["subtitle"] = f"{product.name} - Product information"
         viewData["product"] = product
         return render(request, self.template_name, viewData)
 
+
 class ProductListView(ListView):
     model = Product
-    template_name = 'product_list.html'
-    context_object_name = 'products'
+    template_name = "product_list.html"
+    context_object_name = "products"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Products - Online Store'
-        context['subtitle'] = 'List of products'
+        context["title"] = "Products - Online Store"
+        context["subtitle"] = "List of products"
         return context
+
 
 class ProductForm(forms.ModelForm):
     name = forms.CharField(required=True)
     price = forms.FloatField(required=True)
-    
+
     class Meta:
         model = Product
-        fields = ['name', 'price']
+        fields = ["name", "price"]
 
     def clean_price(self):
-        price = self.cleaned_data.get('price')
+        price = self.cleaned_data.get("price")
         if price is not None and price <= 0:
-            raise ValidationError('Price must be greater than zero.')
+            raise ValidationError("Price must be greater than zero.")
         return price
 
+
 class ProductCreateView(View):
-    template_name = 'products/create.html'
+    template_name = "products/create.html"
 
     def get(self, request):
         form = ProductForm()
@@ -74,7 +79,7 @@ class ProductCreateView(View):
         form = ProductForm(request.POST)
         if form.is_valid():
             form.save()
-            return redirect('products')  # Redirige al listado de productos
+            return redirect("products")  # Redirige al listado de productos
         else:
             viewData = {}
             viewData["title"] = "Create product"
