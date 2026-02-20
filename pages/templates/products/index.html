@@ -1,0 +1,23 @@
+{% extends 'pages/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block header_title %}{{ subtitle }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'product-create' %}" class="btn btn-success mb-3">+ Crear Nuevo Producto</a>
+
+<div class="row">
+    {% for product in products %}
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">{{ product.name }}</h5>
+                <p class="card-text">Precio: {{ product.price }}</p>
+                <a href="{% url 'show' id=product.id %}" class="btn btn-primary">Ver detalle</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p>No hay productos disponibles.</p>
+    {% endfor %}
+</div>
+{% endblock %}
